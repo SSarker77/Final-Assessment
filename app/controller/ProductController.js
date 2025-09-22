@@ -157,15 +157,36 @@ const ProductController = {
                 return res.redirect('/admin/categories');
             }
 
-            const productsCount = await Product.countDocuments({ category: req.params.id });
-            
-            if (productsCount > 0) {
-                req.flash('error', 'Cannot delete category with existing products');
-                return res.redirect('/admin/categories');
+            // Find all products in this category
+            const products = await Product.find({ category: req.params.id });
+            const productsCount = products.length;
+
+            // Delete all associated product images
+            for (const product of products) {
+                if (product.image && product.image.filename) {
+                    try {
+                        const imagePath = path.join(__dirname, '../../uploads', product.image.filename);
+                        await fs.unlink(imagePath);
+                    } catch (err) {
+                        console.log('Image deletion failed for product:', product.name, err.message);
+                    }
+                }
             }
 
+            // Soft delete all products in this category
+            await Product.updateMany(
+                { category: req.params.id },
+                { isDeleted: true }
+            );
+
+            // Soft delete the category
             await category.softDelete();
-            req.flash('success', 'Category deleted successfully');
+            
+            const successMessage = productsCount > 0 
+                ? `Category deleted successfully along with ${productsCount} associated product${productsCount > 1 ? 's' : ''}`
+                : 'Category deleted successfully';
+                
+            req.flash('success', successMessage);
             res.redirect('/admin/categories');
         } catch (error) {
             console.error('Category delete error:', error);

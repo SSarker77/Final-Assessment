@@ -47,7 +47,8 @@
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         <form action="/admin/categories/<%= category._id %>?_method=DELETE" 
-                                              method="POST" class="d-inline" data-confirm="true">
+                                              method="POST" class="d-inline" 
+                                              onsubmit="return confirmCategoryDelete()">
                                             <button type="submit" class="btn btn-sm btn-danger" title="Delete">
                                                 <i class="fas fa-trash"></i>
                                             </button>
@@ -71,5 +72,11 @@
         <% } %>
     </div>
 </div>
+
+<script>
+function confirmCategoryDelete() {
+    return confirm('⚠️ WARNING: This will delete the category AND all associated products permanently.\n\nThis action cannot be undone. Are you sure you want to continue?');
+}
+</script>
 
 <%- include('../layouts/admin-footer') %>
