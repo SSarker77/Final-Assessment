@@ -1,0 +1,27 @@
+<div class="container py-5">
+    <div class="text-center">
+        <div class="no-results">
+            <i class="fas fa-exclamation-circle text-danger"></i>
+            <h1 class="display-1 text-muted">500</h1>
+            <h2>Server Error</h2>
+            <p>Something went wrong on our end. Please try again later.</p>
+            <div class="mt-4">
+                <a href="/" class="btn btn-primary me-2">
+                    <i class="fas fa-home me-2"></i>Go Home
+                </a>
+                <a href="javascript:location.reload()" class="btn btn-outline-secondary">
+                    <i class="fas fa-redo me-2"></i>Try Again
+                </a>
+            </div>
+            
+            <% if (error && error.stack && process.env.NODE_ENV === 'development') { %>
+                <div class="mt-4">
+                    <details>
+                        <summary class="btn btn-link">Show Error Details (Development Mode)</summary>
+                        <pre class="text-start mt-3 bg-light p-3 rounded"><%= error.stack %></pre>
+                    </details>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
